@@ -44,8 +44,7 @@ module Mysql2
       ssl_options = opts.values_at(:sslkey, :sslcert, :sslca, :sslcapath, :sslcipher)
       ssl_set(*ssl_options) if ssl_options.any?
 
-      # HARDCODED SSL MODE DISABLE
-      self.ssl_mode = Mysql2::Client.const_get('SSL_MODE_DISABLED')
+      self.ssl_mode = parse_ssl_mode(opts[:ssl_mode] || :disabled)
 
       if [:user,:pass,:hostname,:dbname,:db,:sock].any?{|k| @query_options.has_key?(k) }
         warn "============= WARNING FROM mysql2 ============="
@@ -76,6 +75,17 @@ module Mysql2
     def self.default_query_options
       @@default_query_options
     end
+
+    # Accepts :verify_ca, 'verify_ca' or 'SSL_MODE_VERIFY_CA'.
+    def parse_ssl_mode(mode)
+      name = mode.to_s.upcase
+      name = "SSL_MODE_#{name}" unless name.start_with?('SSL_MODE_')
+      value = Mysql2::Client.const_defined?(name) ? Mysql2::Client.const_get(name) : 0
+      # 0 means that the client library does not have the mode.
+      raise Mysql2::Error, "ssl_mode #{mode} is not supported" if value == 0 && name != 'SSL_MODE_DISABLED'
+      value
+    end
+    private :parse_ssl_mode
 
     def query_info
       info = query_info_string

@@ -147,6 +147,7 @@ end
 # BACKPORTED FROM GEM VERSION 0.5.3
 mysql_h = [prefix, 'mysql.h'].compact.join('/')
 add_ssl_defines(mysql_h)
+have_const('MYSQL_SECURE_AUTH', mysql_h)
 
 # These gcc style flags are also supported by clang and xcode compilers,
 # so we'll use a does-it-work test instead of an is-it-gcc test.

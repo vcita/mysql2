@@ -25,6 +25,12 @@ typedef unsigned int    uint;
 #include <mysql/mysqld_error.h>
 #endif
 
+/* MySQL 8.0 removed my_bool. */
+#if !defined(MARIADB_BASE_VERSION) && !defined(MARIADB_VERSION_ID) && MYSQL_VERSION_ID >= 80000
+#include <stdbool.h>
+typedef bool my_bool;
+#endif
+
 #ifdef HAVE_RUBY_ENCODING_H
 #include <ruby/encoding.h>
 #endif
